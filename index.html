@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Hayat AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#07021a;color:#fff;font-family:system-ui,sans-serif}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;background:radial-gradient(circle at 15% 8%,#6d28d9aa,transparent 45%),radial-gradient(circle at 90% 75%,#d946ef55,transparent 45%),#07021a}
+#main{flex:1;min-height:0;position:relative}
+.screen{display:none;position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px}
+.screen.active{display:block}
+#chat.active{display:flex;flex-direction:column;padding:0;overflow:hidden}
+h1{text-align:center;font-size:28px;background:linear-gradient(90deg,#c4a1ff,#ff7ad9);-webkit-background-clip:text;color:transparent}
+.sub{text-align:center;color:#b49be0;font-size:13px;margin:2px 0 12px}
+.avwrap{width:190px;height:190px;margin:0 auto 10px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#7c5cff,#ff4fd8);box-shadow:0 0 35px #b44cffaa,0 0 80px #7c3aed66;animation:pulse 3s infinite}
+.avwrap.sm{width:46px;height:46px;padding:2px;animation:none;margin:0;flex:none}
+.avwrap.big{width:230px;height:230px}
+.avwrap>*{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#2a1060}
+@keyframes pulse{50%{box-shadow:0 0 50px #ff4fd8aa,0 0 100px #7c3aed88}}
+.bubble{width:max-content;max-width:80%;margin:0 0 -22px auto;position:relative;z-index:2;background:#1a0b3d;border:1px solid #a855f7;color:#ffd6f5;padding:8px 14px;border-radius:16px;font-size:14px;box-shadow:0 0 14px #a855f7}
+.tag{text-align:center;font-weight:700;margin:10px 0 2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.card{border-radius:20px;padding:14px;background:linear-gradient(135deg,#22125acc,#0f0a2ecc);border:1.5px solid var(--c);box-shadow:0 0 16px var(--c),inset 0 0 18px #ffffff08}
+.card .ic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--c);margin-bottom:8px;box-shadow:0 0 14px var(--c)}
+.card b{display:block}.card small{color:#b9a6e6;font-size:12px}
+.talk{width:100%;padding:17px;border:0;border-radius:40px;font-size:17px;font-weight:700;color:#fff;background:linear-gradient(90deg,#5b6bff,#c13cff,#ff4fd8);box-shadow:0 0 25px #c13cff;display:flex;align-items:center;justify-content:center;gap:10px}
+.wave{display:flex;gap:3px;align-items:center;height:20px}.wave i{width:3px;background:#fff;border-radius:2px;animation:w 1s infinite}
+.wave i:nth-child(1){height:8px}.wave i:nth-child(2){height:18px;animation-delay:.2s}.wave i:nth-child(3){height:12px;animation-delay:.4s}.wave i:nth-child(4){height:18px;animation-delay:.1s}
+@keyframes w{50%{transform:scaleY(.4)}}
+.tabs{flex:none;height:68px;display:flex;background:#0f0628;border-top:1px solid #3b1d6e;z-index:5}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:#8f7bbd;gap:2px}
+.tabs div span{font-size:22px}.tabs div.on{color:#e9b6ff;text-shadow:0 0 10px #c13cff}
+.head{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #3b1d6e;background:#0c0426}
+.head b{font-size:17px}.head small{display:block;color:#7CFFB2;font-size:11px}
+#msgs{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:9px;padding:14px 16px}
+.m{max-width:84%;padding:10px 14px;border-radius:18px;font-size:16px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;flex:none}
+.m.u{align-self:flex-end;background:linear-gradient(135deg,#6a5cff,#c13cff);border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:#1a0f3a;border:1px solid #5b2d9e;border-bottom-left-radius:4px}
+.bar{flex:none;display:flex;gap:8px;padding:10px 12px;background:#0c0426;border-top:1px solid #3b1d6e}
+input,select,textarea{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid #5b2d9e;background:#150a35;color:#fff;font-size:16px;outline:0;margin-bottom:10px}
+.bar input{margin:0;flex:1}
+.btn{padding:13px 18px;border:0;border-radius:14px;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(90deg,#6a5cff,#c13cff);box-shadow:0 0 14px #c13cff88}
+label{font-size:13px;color:#b9a6e6;display:block;margin:4px 0}
+.mic{width:110px;height:110px;border-radius:50%;border:0;font-size:46px;margin:18px auto;display:block;background:linear-gradient(135deg,#00d4ff,#7c3aed);box-shadow:0 0 40px #00d4ffaa}
+.mic.on{background:linear-gradient(135deg,#ff4fd8,#ff3366);box-shadow:0 0 50px #ff4fd8}
+.mem{display:flex;justify-content:space-between;align-items:center;background:#1a0f3a;border:1px solid #ff4fd8;border-radius:14px;padding:11px 14px;margin-bottom:8px;font-size:14px}
+.mem a{color:#ff7ab8;font-size:20px;padding:0 6px}
+img.gen{width:100%;border-radius:16px;margin-top:10px;border:1.5px solid #ff9a3c;box-shadow:0 0 20px #ff9a3c66}
+.center{text-align:center}.note{color:#a78bd4;font-size:12px;margin:6px 0 12px}
+.h{position:absolute;pointer-events:none;animation:up 7s linear infinite;opacity:.4;z-index:0;top:0}
+@keyframes up{from{transform:translateY(100vh)}to{transform:translateY(-10vh)}}
+
+.talk{position:relative;overflow:hidden;background:linear-gradient(90deg,#4f7bff,#b13cff,#ff4fd8,#4f7bff);background-size:300% 100%;animation:flow 5s linear infinite;border:1.5px solid #ffffff55;box-shadow:0 0 18px #c13cff,0 0 45px #ff4fd899,inset 0 2px 8px #ffffff55,inset 0 -6px 14px #00000033;text-shadow:0 0 10px #ffffffaa;transition:transform .15s}
+.talk:active{transform:scale(.96)}
+.talk:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg);animation:shine 3.2s infinite}
+@keyframes flow{to{background-position:300% 0}}
+@keyframes shine{0%{left:-60%}60%,100%{left:130%}}
+.btn{background:linear-gradient(135deg,#5b6bff,#c13cff,#ff4fd8);border:1px solid #ffffff55;box-shadow:0 0 16px #c13cff,inset 0 2px 6px #ffffff55;transition:transform .15s}
+.btn:active{transform:scale(.93)}
+.card{transition:transform .15s}
+.card:active{transform:scale(.96)}
+.card .ic{background:linear-gradient(135deg,var(--c),#ffffff55);box-shadow:0 0 18px var(--c),inset 0 2px 6px #ffffff66}
+.mic{border:2px solid #ffffff66;box-shadow:0 0 30px #00d4ff,0 0 70px #7c3aedaa,inset 0 3px 10px #ffffff66}
+.mic.on{box-shadow:0 0 30px #ff4fd8,0 0 80px #ff3366,inset 0 3px 10px #ffffff66;animation:ring 1.2s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 #ff4fd8cc,0 0 40px #ff4fd8}100%{box-shadow:0 0 0 45px #ff4fd800,0 0 40px #ff4fd8}}
+.tabs div.on{background:linear-gradient(180deg,transparent,#c13cff33)}
+
+.talk{height:66px;padding:0 20px;font-size:18px;letter-spacing:.5px;border-radius:50px;border:1.5px solid #ffffff88;background:linear-gradient(90deg,#3b82ff,#9b3cff,#ff3fd0,#9b3cff,#3b82ff);background-size:300% 100%;box-shadow:0 0 22px #b13cff,0 0 60px #ff4fd8aa,0 8px 24px #00000066,inset 0 3px 10px #ffffff77,inset 0 -8px 16px #00000044}
+#tb .on2{display:none}
+#tb.live .off2{display:none}
+#tb.live .on2{display:inline}
+#tb.live{background:linear-gradient(90deg,#ff3366,#ff4fd8,#ff7a3c,#ff4fd8,#ff3366);background-size:300% 100%;animation:flow 2.5s linear infinite,glow 1.2s ease-in-out infinite}
+#tb.live .wave i{animation-duration:.4s;background:#fff}
+@keyframes glow{0%,100%{box-shadow:0 0 20px #ff3366,0 0 50px #ff4fd8aa,inset 0 3px 10px #ffffff77}50%{box-shadow:0 0 40px #ff3366,0 0 100px #ff4fd8,inset 0 3px 10px #ffffff77}}
+.card{background:linear-gradient(145deg,#2d1670dd,#0d0829dd);backdrop-filter:blur(10px);box-shadow:0 0 20px var(--c),0 8px 20px #00000066,inset 0 2px 8px #ffffff22}
+.tabs{background:linear-gradient(180deg,#160a3a,#0a0420);box-shadow:0 -6px 20px #7c3aed44}
+
+.btn.rec{background:linear-gradient(135deg,#ff3366,#ff4fd8);animation:glow 1s infinite}
+</style><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#07021a"></head><body>
+<div id="app">
+<div id="main">
+
+<div id="home" class="screen active">
+<h1>Hayat AI</h1><div class="sub">Your Personal AI Companion</div>
+<div class="bubble">Hi! I'm <span class="nm">Hayat</span> 💗</div>
+<div class="avwrap av"></div>
+<div class="tag">Always here with you</div>
+<div class="sub">Chat • Learn • Create • Your AI Companion</div>
+<div class="grid">
+<div class="card" style="--c:#7c5cff" onclick="go('chat')"><div class="ic">💬</div><b>Chat</b><small>Talk with Hayat</small></div>
+<div class="card" style="--c:#00c2ff" onclick="go('voice');if(!live)listen()"><div class="ic">🎙️</div><b>Voice</b><small>Real-time Voice</small></div>
+<div class="card" style="--c:#ff4fd8" onclick="go('memory')"><div class="ic">💗</div><b>Memory</b><small>Remembers You</small></div>
+<div class="card" style="--c:#ff9a3c" onclick="go('images')"><div class="ic">🖼️</div><b>Images</b><small>Create with AI</small></div>
+</div>
+<button class="talk" id="tb" onclick="listen()"><span class="off2">▶ Talk to <span class="nm">Hayat</span></span><span class="on2">■ Band karo</span><div class="wave"><i></i><i></i><i></i><i></i></div></button><div id="hs" class="note center"></div>
+<div style="height:24px"></div>
+</div>
+
+<div id="chat" class="screen">
+<div class="head"><div class="avwrap sm av"></div><div><b class="nm">Hayat</b><small>● Online</small></div></div>
+<div id="msgs"></div>
+<div class="bar"><input id="q" placeholder="Hayat se baat karo..."><button class="btn" id="cm" onclick="dictate()">🎤</button><button class="btn" onclick="send()">➤</button></div>
+</div>
+
+<div id="voice" class="screen center">
+<h1>Voice</h1><div class="sub">Mic dabao, bolo, Hayat jawab degi</div>
+<div class="avwrap big av"></div>
+<div id="vs" class="note" style="font-size:15px;margin-top:14px">Mic dabake bolo 🎤</div>
+<button id="mic" class="mic" onclick="listen()">🎤</button>
+<div id="vt" class="note"></div>
+</div>
+
+<div id="memory" class="screen">
+<h1>Memory 💗</h1><div class="sub">Hayat ye sab yaad rakhti hai</div>
+<div style="display:flex;gap:8px"><input id="mi" placeholder="Kuch yaad karwao..." style="margin:0"><button class="btn" onclick="addMem()">Add</button></div>
+<div class="note">Chat mein "yaad rakho: ..." likhne se bhi yaad ho jayega.</div>
+<div id="ml"></div>
+</div>
+
+<div id="images" class="screen">
+<h1>Images 🖼️</h1><div class="sub">Likho, AI tasveer banayega</div>
+<textarea id="ip" rows="3" placeholder="Jaise: neon purple city at night, anime style"></textarea>
+<button class="talk" onclick="genImg()">✨ Create Image</button>
+<div id="io"></div>
+<div style="height:24px"></div>
+</div>
+
+<div id="explore" class="screen">
+<h1>Explore 🧭</h1><div class="sub">Kuch try karo</div>
+<div class="grid" id="ex"></div>
+</div>
+
+<div id="profile" class="screen">
+<h1>Profile & Settings</h1><div class="sub">Yahan API key daalo</div>
+<label>AI Provider</label>
+<select id="prov" onchange="fillDef()">
+<option value="openai">OpenAI</option><option value="gemini">Google Gemini</option>
+<option value="groq">Groq</option><option value="openrouter">OpenRouter</option>
+<option value="custom">Custom (OpenAI jaisa)</option></select>
+<label>API Key</label><input id="key" type="password" placeholder="Apni API key yahan paste karo">
+<label>Model (khali chhodo to default)</label><input id="model" placeholder="model ka naam">
+<label>Base URL (sirf Custom ke liye)</label><input id="base" placeholder="https://.../v1">
+<label>AI ka naam</label><input id="name" placeholder="Hayat">
+<label>AI ki photo (gallery se)</label><input type="file" id="file" accept="image/*">
+<button class="talk" onclick="saveCfg()">💾 Save</button>
+<div id="sv" class="note center"></div>
+<div class="note center">Key sirf tumhare phone mein save hoti hai.</div>
+<div style="height:24px"></div>
+</div>
+
+</div>
+<div class="tabs" id="tabs">
+<div data-s="home" class="on"><span>🏠</span>Home</div>
+<div data-s="chat"><span>💬</span>Chat</div>
+<div data-s="explore"><span>🧭</span>Explore</div>
+<div data-s="profile"><span>👤</span>Profile</div>
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+let S={};try{S=JSON.parse(localStorage.hayat||'{}')}catch(e){}
+S.cfg=S.cfg||{prov:'openai',key:'',model:'',base:'',name:'Hayat',avatar:''};
+S.mem=S.mem||[];S.chat=S.chat||[];
+const save=()=>{try{localStorage.hayat=JSON.stringify(S)}catch(e){}};
+const DEF={openai:['https://api.openai.com/v1','gpt-4o-mini'],groq:['https://api.groq.com/openai/v1','llama-3.3-70b-versatile'],openrouter:['https://openrouter.ai/api/v1','openai/gpt-4o-mini'],gemini:['','gemini-2.5-flash'],custom:['','']};
+const SVG='<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#2a1060"/><path d="M30 200Q100 125 170 200Z" fill="#c77dff"/><path d="M45 110Q38 18 100 18Q162 18 155 110L158 165Q130 140 100 150Q70 140 42 165Z" fill="#12082b"/><ellipse cx="100" cy="100" rx="48" ry="55" fill="#ffe0d0"/><path d="M50 98Q52 36 100 36Q148 36 150 98Q128 58 100 68Q72 58 50 98Z" fill="#12082b"/><ellipse cx="80" cy="108" rx="9" ry="13" fill="#4b1fb0"/><ellipse cx="120" cy="108" rx="9" ry="13" fill="#4b1fb0"/><circle cx="77" cy="103" r="3.5" fill="#fff"/><circle cx="117" cy="103" r="3.5" fill="#fff"/><path d="M90 134Q100 146 110 134" stroke="#c2406b" stroke-width="3" fill="#ff7a9c" stroke-linecap="round"/></svg>';
+const AVURL='https://image.pollinations.ai/prompt/'+encodeURIComponent('beautiful anime girl, long black hair with bangs, purple eyes, happy smile, waving hand, purple neon glow, portrait, high quality')+'?seed=7&width=512&height=512&nologo=true';
+function paint(){
+ document.querySelectorAll('.av').forEach(e=>{
+  e.innerHTML=SVG;const im=new Image();
+  im.onload=()=>{e.innerHTML='';e.appendChild(im)};
+  im.src=S.cfg.avatar||AVURL;
+ });
+ document.querySelectorAll('.nm').forEach(e=>e.textContent=S.cfg.name||'Hayat');
+}
+function go(s){
+ document.querySelectorAll('.screen').forEach(e=>e.classList.toggle('active',e.id==s));
+ document.querySelectorAll('#tabs div').forEach(e=>e.classList.toggle('on',e.dataset.s==s));
+ if(s=='memory')drawMem();
+ if(s=='chat')drawChat();
+}
+document.querySelectorAll('#tabs div').forEach(e=>e.onclick=()=>go(e.dataset.s));
+function esc(t){return String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function drawChat(){
+ const m=$('#msgs');
+ m.innerHTML=S.chat.map(x=>'<div class="m '+(x.r=='user'?'u':'a')+'">'+esc(x.t)+'</div>').join('')||'<div class="note center">Hayat se kuch bhi pucho 💗</div>';
+ m.scrollTop=m.scrollHeight;
+ setTimeout(()=>{m.scrollTop=m.scrollHeight},50);
+}
+function sys(){
+ return 'You are '+(S.cfg.name||'Hayat')+', a sweet, caring and friendly AI companion. Reply in the same language the user uses (Hinglish if they write Hinglish). Keep replies short, warm and natural.'+(S.mem.length?' Things you remember about the user: '+S.mem.join('; ')+'.':'');
+}
+async function ask(hist){
+ const c=S.cfg;
+ if(!c.key)return 'Pehle Profile tab mein jaake API key daalo 🙂';
+ try{
+  if(c.prov=='gemini'){
+   const model=c.model||DEF.gemini[1];
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent?key='+encodeURIComponent(c.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sys()}]},contents:hist.map(m=>({role:m.r=='user'?'user':'model',parts:[{text:m.t}]}))})});
+   const d=await r.json();
+   if(d.error)return 'Error: '+d.error.message;
+   return d.candidates[0].content.parts.map(p=>p.text).join('');
+  }
+  const base=(c.base||DEF[c.prov][0]).replace(/\/$/,'');
+  const model=c.model||DEF[c.prov][1];
+  const r=await fetch(base+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},body:JSON.stringify({model:model,messages:[{role:'system',content:sys()}].concat(hist.map(m=>({role:m.r=='user'?'user':'assistant',content:m.t})))})});
+  const d=await r.json();
+  if(d.error)return 'Error: '+(d.error.message||JSON.stringify(d.error));
+  return d.choices[0].message.content;
+ }catch(e){return 'Net ya key mein dikkat: '+e.message}
+}
+async function chatTurn(text){
+ const m=text.match(/^(yaad rakho|remember)[:\s]+(.+)/i);
+ if(m)S.mem.push(m[2]);
+ S.chat.push({r:'user',t:text});
+ let hist=S.chat.filter(x=>x.t!='...').slice(-12);
+ while(hist.length&&hist[0].r!='user')hist.shift();
+ S.chat.push({r:'model',t:'...'});drawChat();
+ const a=await ask(hist);
+ S.chat[S.chat.length-1].t=a;save();drawChat();
+ return a;
+}
+async function send(){const t=$('#q').value.trim();if(!t)return;$('#q').value='';await chatTurn(t)}
+$('#q').addEventListener('keydown',e=>{if(e.key=='Enter')send()});
+function speak(t){
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);
+ u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';u.pitch=1.2;
+ speechSynthesis.speak(u);
+}
+let rec=null;
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('#vs').textContent='Is browser mein voice support nahi hai';return}
+ if(rec){rec.stop();return}
+ rec=new SR();rec.lang='hi-IN';
+ $('#mic').classList.add('on');$('#vs').textContent='Sun rahi hoon... 👂';
+ rec.onresult=async e=>{
+  const t=e.results[0][0].transcript;
+  $('#vt').textContent='Tumne kaha: '+t;$('#vs').textContent='Soch rahi hoon... 💭';
+  const a=await chatTurn(t);
+  $('#vs').textContent=a;speak(a);
+ };
+ rec.onerror=e=>{$('#vs').textContent='Mic error: '+e.error+' (mic permission allow karo)'};
+ rec.onend=()=>{rec=null;$('#mic').classList.remove('on')};
+ rec.start();
+}
+function drawMem(){
+ $('#ml').innerHTML=S.mem.map((m,i)=>'<div class="mem"><span>💗 '+esc(m)+'</span><a onclick="delMem('+i+')">✕</a></div>').join('')||'<div class="note center">Abhi kuch yaad nahi hai</div>';
+}
+function addMem(){const t=$('#mi').value.trim();if(!t)return;S.mem.push(t);$('#mi').value='';save();drawMem()}
+function delMem(i){S.mem.splice(i,1);save();drawMem()}
+function genImg(){
+ const p=$('#ip').value.trim();if(!p)return;
+ const seed=Math.floor(Math.random()*99999);
+ $('#io').innerHTML='<div class="note center" id="wt">Ban rahi hai... ⏳</div><img class="gen" src="https://image.pollinations.ai/prompt/'+encodeURIComponent(p)+'?seed='+seed+'&width=768&height=768&nologo=true" onload="document.getElementById(\'wt\').remove()">';
+}
+const EX=['Mujhe ek kahani sunao','Aaj ka motivation do','English seekhne mein madad karo','Ek mazedar joke sunao','Mera din kaisa jaaye?','Ek shayari likho'];
+const COL=['#7c5cff','#00c2ff','#ff4fd8','#ff9a3c','#34d399','#f43f5e'];
+$('#ex').innerHTML=EX.map((t,i)=>'<div class="card" style="--c:'+COL[i]+'" data-t="'+t+'"><b>'+t+'</b></div>').join('');
+document.querySelectorAll('#ex .card').forEach(e=>e.onclick=()=>{go('chat');chatTurn(e.dataset.t)});
+function fillDef(){const p=$('#prov').value;$('#model').placeholder=DEF[p][1]||'model ka naam';$('#base').placeholder=DEF[p][0]||'https://.../v1'}
+function loadCfg(){const c=S.cfg;$('#prov').value=c.prov;$('#key').value=c.key;$('#model').value=c.model;$('#base').value=c.base;$('#name').value=c.name;fillDef()}
+function saveCfg(){
+ Object.assign(S.cfg,{prov:$('#prov').value,key:$('#key').value.trim(),model:$('#model').value.trim(),base:$('#base').value.trim(),name:$('#name').value.trim()||'Hayat'});
+ save();paint();$('#sv').textContent='✅ Save ho gaya!';
+}
+$('#file').onchange=e=>{
+ const f=e.target.files[0];if(!f)return;
+ const img=new Image();img.onload=()=>{
+  const c=document.createElement('canvas');c.width=c.height=320;
+  const x=c.getContext('2d'),s=Math.min(img.width,img.height);
+  x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,320,320);
+  S.cfg.avatar=c.toDataURL('image/jpeg',.85);save();paint();$('#sv').textContent='✅ Photo laga di!';
+ };img.src=URL.createObjectURL(f);
+};
+for(let i=0;i<8;i++){const h=document.createElement('div');h.className='h';h.textContent='💗';h.style.left=Math.random()*95+'%';h.style.fontSize=(12+Math.random()*16)+'px';h.style.animationDelay=(-Math.random()*7)+'s';$('#app').appendChild(h)}
+loadCfg();paint();drawChat();
+</script>
+<script>
+let live=false,rec2=null;
+function say(t){return new Promise(res=>{
+ if(!window.speechSynthesis)return res();
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);
+ u.lang=/[\u0900-\u097F]/.test(t)?'hi-IN':'en-IN';u.pitch=1.2;
+ u.onend=res;u.onerror=res;speechSynthesis.speak(u);
+})}
+function stopLive(msg){
+ live=false;
+ try{rec2&&rec2.stop()}catch(e){}
+ speechSynthesis.cancel();
+ $('#mic').classList.remove('on');
+ $('#vs').textContent=msg||'Band kiya. Dobara mic dabao 🎤';
+}
+function startRec(){
+ if(!live)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){stopLive('Is browser mein voice support nahi hai');return}
+ rec2=new SR();rec2.lang='hi-IN';
+ let got=false;
+ $('#mic').classList.add('on');$('#vs').textContent='Sun rahi hoon... 👂 (band karne ke liye mic dabao)';
+ rec2.onresult=async e=>{
+  got=true;
+  const t=e.results[0][0].transcript;
+  $('#vt').textContent='Tumne kaha: '+t;
+  $('#vs').textContent='Soch rahi hoon... 💭';
+  $('#mic').classList.remove('on');
+  const a=await chatTurn(t);
+  if(!live)return;
+  $('#vs').textContent=a;
+  await say(a);
+  if(live)startRec();
+ };
+ rec2.onerror=e=>{
+  if(e.error=='not-allowed'||e.error=='service-not-allowed'){stopLive('Mic permission allow karo')}
+ };
+ rec2.onend=()=>{if(live&&!got)setTimeout(startRec,300)};
+ try{rec2.start()}catch(e){setTimeout(startRec,500)}
+}
+function listen(){
+ if(live){stopLive();return}
+ live=true;startRec();
+}
+</script>
+
+<script>
+const _go=go;
+go=function(s){
+ if(s!='voice'&&s!='home'&&live){stopLive('Band kiya. Dobara mic dabao 🎤')}
+ _go(s);
+};
+</script>
+
+<script>
+setInterval(()=>{
+ const b=document.getElementById('tb');if(!b)return;
+ b.classList.toggle('live',!!live);
+ const h=document.getElementById('hs');
+ let t=live?(document.getElementById('vs').textContent||''):'';
+ if(t.length>140)t=t.slice(0,140)+'...';
+ h.textContent=t;
+},300);
+</script>
+
+<script>
+let busy=false;
+function startRec(){
+ if(!live)return;
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){stopLive('Is browser mein voice support nahi hai');return}
+ rec2=new SR();rec2.lang='hi-IN';rec2.continuous=true;
+ $('#mic').classList.add('on');$('#vs').textContent='Sun rahi hoon... 👂';
+ rec2.onresult=async e=>{
+  if(busy)return;
+  const r=e.results[e.results.length-1];
+  if(!r.isFinal)return;
+  const t=r[0].transcript.trim();if(!t)return;
+  busy=true;
+  $('#vt').textContent='Tumne kaha: '+t;
+  $('#vs').textContent='Soch rahi hoon... 💭';
+  const a=await chatTurn(t);
+  if(live){$('#vs').textContent=a;await say(a)}
+  setTimeout(()=>{busy=false;if(live)$('#vs').textContent='Sun rahi hoon... 👂'},700);
+ };
+ rec2.onerror=e=>{if(e.error=='not-allowed'||e.error=='service-not-allowed')stopLive('Mic permission allow karo')};
+ rec2.onend=()=>{if(live)setTimeout(startRec,400)};
+ try{rec2.start()}catch(x){setTimeout(startRec,800)}
+}
+let dic=null;
+function dictate(){
+ if(dic){dic.stop();return}
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('#q').placeholder='Voice support nahi hai';return}
+ dic=new SR();dic.lang='hi-IN';
+ const b=$('#cm');b.classList.add('rec');$('#q').placeholder='Sun rahi hoon... bolo 🎤';
+ dic.onresult=e=>{$('#q').value=e.results[0][0].transcript;send()};
+ dic.onend=()=>{dic=null;b.classList.remove('rec');$('#q').placeholder='Hayat se baat karo...'};
+ try{dic.start()}catch(x){dic=null;b.classList.remove('rec')}
+}
+const APPS={whatsapp:'com.whatsapp',instagram:'com.instagram.android',facebook:'com.facebook.katana',telegram:'org.telegram.messenger',spotify:'com.spotify.music',maps:'com.google.android.apps.maps',chrome:'com.android.chrome',gmail:'com.google.android.gm',snapchat:'com.snapchat.android',capcut:'com.lemon.lvoverseas',inshot:'com.camerasideas.instashot'};
+const ALIAS={'व्हाट्सएप':'whatsapp','वॉट्सऐप':'whatsapp','व्हाट्सअप':'whatsapp','इंस्टाग्राम':'instagram','कैपकट':'capcut','इनशॉट':'inshot','यूट्यूब':'youtube','जीमेल':'gmail','गूगल':'google','एडिट':'edit'};
+function launch(k){return 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package='+k+';end'}
+function cmd(t){
+ let x=t.toLowerCase();
+ for(const k in ALIAS)x=x.split(k).join(ALIAS[k]);
+ const FILL=/\b(kholo|khol|open|karo|kar|do|de|pe|par|me|mein|search|serch|dhundo|khojo|chalao|play|lagao|ke|ka|ki|video|dikhao|please|hayat|ko)\b|खोलो|सर्च|करो|में|पर|पे|लगाओ/g;
+ if(/edit/.test(x)&&!x.includes('youtube'))return {m:'Video edit ke liye CapCut khol rahi hoon ✂️ (edit tumhe khud karna hoga)',u:launch(APPS.capcut),l:'✂️ CapCut kholo'};
+ if(!/(kholo|khol|open|search|serch|dhundo|khojo|chalao|play|सर्च|खोलो|लगाओ)/.test(x))return null;
+ const clean=w=>x.replace(w,'').replace(FILL,' ').replace(/\s+/g,' ').trim();
+ if(x.includes('youtube')){
+  const q=clean('youtube');
+  if(q)return {m:'YouTube pe "'+q+'" search kar rahi hoon 🔍',u:'intent://www.youtube.com/results?search_query='+encodeURIComponent(q)+'#Intent;scheme=https;package=com.google.android.youtube;end',l:'▶ YouTube kholo'};
+  return {m:'YouTube khol rahi hoon ▶',u:launch('com.google.android.youtube'),l:'▶ YouTube kholo'};
+ }
+ if(x.includes('google')){
+  const q=clean('google');
+  if(q)return {m:'Google pe "'+q+'" search kar rahi hoon 🔍',u:'https://www.google.com/search?q='+encodeURIComponent(q),l:'🔍 Google kholo'};
+ }
+ for(const k in APPS){if(x.includes(k))return {m:k+' khol rahi hoon ✨',u:launch(APPS[k]),l:'▶ '+k+' kholo'}}
+ return null;
+}
+function showOpen(c){
+ let b=document.getElementById('ob');if(b)b.remove();
+ b=document.createElement('a');b.id='ob';b.href=c.u;b.textContent=c.l;
+ b.style.cssText='position:absolute;left:16px;right:16px;bottom:84px;z-index:50;padding:16px;border-radius:40px;text-align:center;font-weight:700;color:#fff;text-decoration:none;background:linear-gradient(90deg,#3b82ff,#9b3cff,#ff3fd0);box-shadow:0 0 30px #c13cff';
+ document.getElementById('app').appendChild(b);
+ setTimeout(()=>{b.remove()},20000);
+ try{location.href=c.u}catch(x){}
+}
+const _ct=chatTurn;
+chatTurn=async function(t){
+ const c=cmd(t);
+ if(c){
+  S.chat.push({r:'user',t:t});S.chat.push({r:'model',t:c.m});save();drawChat();
+  showOpen(c);
+  return c.m;
+ }
+ return _ct(t);
+};
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
